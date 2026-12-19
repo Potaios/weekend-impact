@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T23:04:46Z",
-  "code_commit": "aadd545540c40e545b9d68de63a1bc2cdf1cc1ec",
+  "generated_at": "2026-12-19T23:41:44Z",
+  "code_commit": "a27034a04eeed51ec3a400af07071cb822efaeac",
   "is_synthetic": false,
   "samples": [
     {
@@ -792,7 +792,99 @@
           "weekday": 12.9590667594819,
           "weekend": 7.6508382743785734
         }
-      }
+      },
+      "exploratory": [
+        {
+          "id": "prior_volatility_1h",
+          "label": "Also matched on volatility over the prior 1 hour",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 1,
+          "n_weekday": 68293,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.212980954852438,
+            "ci_low": 3.014791031907127,
+            "ci_high": 3.4209231499310766
+          },
+          "weekend": {
+            "estimate": 3.195812452181208,
+            "ci_low": 2.9073230141357285,
+            "ci_high": 3.5088693827463917
+          },
+          "difference": {
+            "estimate": -0.017168502671229824,
+            "ci_low": -0.22063196248323147,
+            "ci_high": 0.18684552657399858
+          },
+          "ratio": {
+            "estimate": 0.9946565190044775,
+            "ci_low": 0.9312715825434613,
+            "ci_high": 1.0570561938602505
+          }
+        },
+        {
+          "id": "prior_volatility_4h",
+          "label": "Also matched on volatility over the prior 4 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 4,
+          "n_weekday": 68293,
+          "n_weekend": 28454,
+          "weekend_share_matched": 0.9876643002741267,
+          "weekday": {
+            "estimate": 3.051362890708323,
+            "ci_low": 2.8073056510715286,
+            "ci_high": 3.347141406708581
+          },
+          "weekend": {
+            "estimate": 3.23297391410213,
+            "ci_low": 2.9511013585583616,
+            "ci_high": 3.5506723020846955
+          },
+          "difference": {
+            "estimate": 0.18161102339380708,
+            "ci_low": -0.04917121788784987,
+            "ci_high": 0.383761965742411
+          },
+          "ratio": {
+            "estimate": 1.0595180022496928,
+            "ci_low": 0.9843766306815738,
+            "ci_high": 1.1277005383723977
+          }
+        },
+        {
+          "id": "prior_volatility_24h",
+          "label": "Also matched on volatility over the prior 24 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 24,
+          "n_weekday": 68293,
+          "n_weekend": 28454,
+          "weekend_share_matched": 0.9795459337878681,
+          "weekday": {
+            "estimate": 4.015271059842858,
+            "ci_low": 3.5451747706048726,
+            "ci_high": 4.329873177873083
+          },
+          "weekend": {
+            "estimate": 3.2106522419403603,
+            "ci_low": 2.952146448019054,
+            "ci_high": 3.608574610046051
+          },
+          "difference": {
+            "estimate": -0.8046188179024978,
+            "ci_low": -1.1663495869202816,
+            "ci_high": -0.19588093187417188
+          },
+          "ratio": {
+            "estimate": 0.7996103361614677,
+            "ci_low": 0.720945833363333,
+            "ci_high": 0.9465352441639986
+          }
+        }
+      ]
     },
     {
       "id": "primary",
@@ -1582,7 +1674,99 @@
           "weekday": 17.062317208761517,
           "weekend": 10.948088233445059
         }
-      }
+      },
+      "exploratory": [
+        {
+          "id": "prior_volatility_1h",
+          "label": "Also matched on volatility over the prior 1 hour",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 1,
+          "n_weekday": 67838,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.701090723397614,
+            "ci_low": 3.389562613718857,
+            "ci_high": 4.035893750622244
+          },
+          "weekend": {
+            "estimate": 3.6071218843052715,
+            "ci_low": 3.280416373698643,
+            "ci_high": 3.959087265764464
+          },
+          "difference": {
+            "estimate": -0.09396883909234255,
+            "ci_low": -0.38523567410906684,
+            "ci_high": 0.19582698601762563
+          },
+          "ratio": {
+            "estimate": 0.9746105010346575,
+            "ci_low": 0.8990040078114789,
+            "ci_high": 1.0536206630856388
+          }
+        },
+        {
+          "id": "prior_volatility_4h",
+          "label": "Also matched on volatility over the prior 4 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 4,
+          "n_weekday": 67838,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.5256152737419675,
+            "ci_low": 3.1832088287506464,
+            "ci_high": 3.9277522701265926
+          },
+          "weekend": {
+            "estimate": 3.6071218843052715,
+            "ci_low": 3.280416373698643,
+            "ci_high": 3.962170116392048
+          },
+          "difference": {
+            "estimate": 0.081506610563304,
+            "ci_low": -0.2608070360038181,
+            "ci_high": 0.37335741046659904
+          },
+          "ratio": {
+            "estimate": 1.023118407493395,
+            "ci_low": 0.9304944325213477,
+            "ci_high": 1.1129292651531724
+          }
+        },
+        {
+          "id": "prior_volatility_24h",
+          "label": "Also matched on volatility over the prior 24 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 24,
+          "n_weekday": 67838,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.940380369908715,
+            "ci_low": 3.5458986504176453,
+            "ci_high": 4.835947982262251
+          },
+          "weekend": {
+            "estimate": 3.607121884305272,
+            "ci_low": 3.2877267335939577,
+            "ci_high": 3.9912217684740474
+          },
+          "difference": {
+            "estimate": -0.33325848560344307,
+            "ci_low": -1.1551411615560079,
+            "ci_high": 0.04292036442821235
+          },
+          "ratio": {
+            "estimate": 0.9154247929594768,
+            "ci_low": 0.7535844746019618,
+            "ci_high": 1.0116388264553673
+          }
+        }
+      ]
     },
     {
       "id": "confirmation",
@@ -2372,7 +2556,99 @@
           "weekday": 12.633368516377544,
           "weekend": 7.733122237614839
         }
-      }
+      },
+      "exploratory": [
+        {
+          "id": "prior_volatility_1h",
+          "label": "Also matched on volatility over the prior 1 hour",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 1,
+          "n_weekday": 66980,
+          "n_weekend": 28715,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.371659266497058,
+            "ci_low": 3.1562357387364646,
+            "ci_high": 3.5976939900890956
+          },
+          "weekend": {
+            "estimate": 3.5368346168642977,
+            "ci_low": 3.2620071118898353,
+            "ci_high": 3.8319960793591266
+          },
+          "difference": {
+            "estimate": 0.16517535036723974,
+            "ci_low": -0.018291771396379605,
+            "ci_high": 0.34762999436396813
+          },
+          "ratio": {
+            "estimate": 1.0489893364992502,
+            "ci_low": 0.9946058900187,
+            "ci_high": 1.1025959321568135
+          }
+        },
+        {
+          "id": "prior_volatility_4h",
+          "label": "Also matched on volatility over the prior 4 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 4,
+          "n_weekday": 66963,
+          "n_weekend": 28681,
+          "weekend_share_matched": 0.9873086712457725,
+          "weekday": {
+            "estimate": 3.214345118305302,
+            "ci_low": 3.010244619525009,
+            "ci_high": 3.5301813834165587
+          },
+          "weekend": {
+            "estimate": 3.5622577852050177,
+            "ci_low": 3.308932695490946,
+            "ci_high": 3.89079545862843
+          },
+          "difference": {
+            "estimate": 0.3479126668997159,
+            "ci_low": 0.1348438064861024,
+            "ci_high": 0.5195376958706495
+          },
+          "ratio": {
+            "estimate": 1.1082374960045192,
+            "ci_low": 1.040863755943834,
+            "ci_high": 1.1627906812208222
+          }
+        },
+        {
+          "id": "prior_volatility_24h",
+          "label": "Also matched on volatility over the prior 24 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 24,
+          "n_weekday": 66967,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 3.5685897611750304,
+            "ci_low": 3.241072222422191,
+            "ci_high": 3.8580414702026515
+          },
+          "weekend": {
+            "estimate": 3.534433244123579,
+            "ci_low": 3.2887073359584775,
+            "ci_high": 3.900756417745452
+          },
+          "difference": {
+            "estimate": -0.034156517051451285,
+            "ci_low": -0.3092300584983723,
+            "ci_high": 0.3583709592054093
+          },
+          "ratio": {
+            "estimate": 0.9904285672107616,
+            "ci_low": 0.915090884468619,
+            "ci_high": 1.105990389162429
+          }
+        }
+      ]
     },
     {
       "id": "confirmation",
@@ -3162,7 +3438,99 @@
           "weekday": 20.83168981959026,
           "weekend": 14.019384246725124
         }
-      }
+      },
+      "exploratory": [
+        {
+          "id": "prior_volatility_1h",
+          "label": "Also matched on volatility over the prior 1 hour",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 1,
+          "n_weekday": 68198,
+          "n_weekend": 28715,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 5.971032619497105,
+            "ci_low": 5.598139876111413,
+            "ci_high": 6.400377995479984
+          },
+          "weekend": {
+            "estimate": 5.910799501943039,
+            "ci_low": 5.522777084202466,
+            "ci_high": 6.325947156235436
+          },
+          "difference": {
+            "estimate": -0.06023311755406624,
+            "ci_low": -0.463449259231807,
+            "ci_high": 0.32958747857826615
+          },
+          "ratio": {
+            "estimate": 0.9899124454022595,
+            "ci_low": 0.9253233941704134,
+            "ci_high": 1.0557074103747959
+          }
+        },
+        {
+          "id": "prior_volatility_4h",
+          "label": "Also matched on volatility over the prior 4 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 4,
+          "n_weekday": 68198,
+          "n_weekend": 28681,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 5.690205686749068,
+            "ci_low": 5.251462338809763,
+            "ci_high": 6.165329138944838
+          },
+          "weekend": {
+            "estimate": 5.90440546959126,
+            "ci_low": 5.515211862323861,
+            "ci_high": 6.32246823256198
+          },
+          "difference": {
+            "estimate": 0.21419978284219177,
+            "ci_low": -0.18829221405564536,
+            "ci_high": 0.6164503839902473
+          },
+          "ratio": {
+            "estimate": 1.0376435922766385,
+            "ci_low": 0.9682141651155427,
+            "ci_high": 1.1145883245015686
+          }
+        },
+        {
+          "id": "prior_volatility_24h",
+          "label": "Also matched on volatility over the prior 24 hours",
+          "unit": "bps at matched flow size and prior volatility",
+          "status": "exploratory",
+          "lookback_hours": 24,
+          "n_weekday": 68163,
+          "n_weekend": 28454,
+          "weekend_share_matched": 1.0,
+          "weekday": {
+            "estimate": 5.80734832411056,
+            "ci_low": 5.358292310298598,
+            "ci_high": 6.709058164248927
+          },
+          "weekend": {
+            "estimate": 5.906939604994305,
+            "ci_low": 5.526821477808094,
+            "ci_high": 6.421025351363959
+          },
+          "difference": {
+            "estimate": 0.09959128088374491,
+            "ci_low": -0.7850553257278827,
+            "ci_high": 0.5360774027856997
+          },
+          "ratio": {
+            "estimate": 1.0171491832976969,
+            "ci_low": 0.8792533556511545,
+            "ci_high": 1.097096320583139
+          }
+        }
+      ]
     }
   ]
 }
