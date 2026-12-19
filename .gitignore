@@ -1,0 +1,12 @@
+# Downloaded and processed data (docs/data is the website's and is kept)
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and system files
+.env
+.DS_Store
