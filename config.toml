@@ -22,5 +22,7 @@ confidence_level = 0.95
 meaningful_ratio = 1.10
 flow_bins = 20
 flow_max_percentile = 95           # of weekend flow size
+robustness_flow_bins = [10, 40]    # bin counts for robustness check 3
+by_hour_flow_bins = 10
 bootstrap_draws = 2000
 random_seed = 20261219
