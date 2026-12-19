@@ -65,6 +65,10 @@ def test_json_matches_the_format_in_the_spec(site):
         assert len(sample["by_hour"]) == 24 and len(sample["flow_bins"]) == 20
         assert [c["id"] for c in sample["robustness"]] == [
             "volatility_volume", "weekend_alternate", "bins_10", "bins_40", "weekly_bootstrap"]
+        assert [c["id"] for c in sample["exploratory"]] == [
+            "prior_volatility_1h", "prior_volatility_4h", "prior_volatility_24h"]
+        planned = [c["id"] for c in sample["exploratory"] if c["status"] == "planned_test"]
+        assert planned == (["prior_volatility_1h"] if sample["id"] == "ongoing" else [])
         weekly = sample["robustness"][4]
         assert weekly["ratio"]["estimate"] == pytest.approx(sample["main"]["ratio"]["estimate"], rel=1e-12)
         # Every synthetic month has three spoiled bars.

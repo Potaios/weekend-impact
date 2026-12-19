@@ -140,12 +140,17 @@ def build(config, root, through=None):
           f"{report['bars_dropped'].sum():,} dropped.")
 
 
-def load_bars(config, root, symbol, start, end):
-    """Processed bars for one symbol and sample. Stops if any month is missing."""
+def load_all_bars(root, symbol):
+    """Every processed bar held for one symbol, whatever sample it belongs to."""
     path = Path(root) / "data" / "processed" / f"{symbol}.parquet"
     if not path.exists():
         raise PipelineError(f"{path.name} not found. Run the build command first.")
-    bars = pd.read_parquet(path)
+    return pd.read_parquet(path)
+
+
+def load_bars(config, root, symbol, start, end):
+    """Processed bars for one symbol and sample. Stops if any month is missing."""
+    bars = load_all_bars(root, symbol)
     bars = bars[(bars.index >= month_start(start)) & (bars.index < month_end(end))]
     absent = sorted(set(months_between(start, end)) - set(bars.index.strftime("%Y-%m")))
     if absent:

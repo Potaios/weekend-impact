@@ -5,8 +5,9 @@ import pandas as pd
 import pytest
 
 from weekend_impact.config import REPOSITORY, load_config
-from weekend_impact.estimate import (conclusion, estimate_sample, is_weekend, local_days,
-                                     size_matched, straight_line, week_starts)
+from weekend_impact.estimate import (conclusion, estimate_sample, exploratory_checks, is_weekend,
+                                     local_days, prior_volatility, size_matched, straight_line,
+                                     volatility_matched, week_starts, weekend_mix)
 
 from synthetic import simulate_bars
 
@@ -81,6 +82,87 @@ def test_whole_weeks_widen_the_weekend_interval_when_saturday_and_sunday_share_a
         assert by_week[name]["estimate"] == pytest.approx(by_day[name]["estimate"], rel=1e-12)
     # Two fully dependent days hold half the information, so theory says sqrt(2) = 1.41 times wider.
     assert width(by_week["weekend"]) / width(by_day["weekend"]) == pytest.approx(1.41, abs=0.2)
+
+
+def simulate_calm_weekends(weekend_multiplier=1.0):
+    """SYNTHETIC bars where every move is three times larger on wild days than on calm days.
+
+    80% of weekend days are calm, and 30% of weekdays. Apart from that,
+    weekends differ only by weekend_multiplier.
+    """
+    bars = simulate_bars(np.sqrt, weekend_multiplier=weekend_multiplier, noise=2.0)
+    weekend = is_weekend(bars.index[::288])
+    calm = np.random.default_rng(5).random(len(weekend)) < np.where(weekend, 0.8, 0.3)
+    bars["return_bps"] *= np.repeat(np.where(calm, 1.0, 3.0), 288)
+    return bars
+
+
+def run_volatility_matched(bars, hours=1):
+    days = local_days(bars.index, "UTC")
+    return volatility_matched(bars["return_bps"], bars["flow_musd"], prior_volatility(bars, hours, 5),
+                              days, is_weekend(days), MODEL)
+
+
+def test_prior_volatility_by_hand():
+    times = pd.date_range("2026-01-01", periods=40, freq="5min", tz="UTC")
+    bars = pd.DataFrame({"return_bps": np.arange(40.0)}, index=times)
+    prior = prior_volatility(bars, 1, 5)
+    assert prior.iloc[:12].isna().all()   # fewer than 12 earlier bars
+    assert prior.iloc[12] == pytest.approx(np.sqrt(np.mean(np.arange(12.0) ** 2)))   # bars 0 to 11, not 12
+    # Remove bar 20. The next 12 bars have an incomplete look-back, and the one after is complete.
+    gap = prior_volatility(bars.drop(times[20]), 1, 5)
+    assert gap.loc[times[21]:times[32]].isna().all() and gap.notna().loc[times[33]]
+    assert gap.loc[times[19]] == pytest.approx(prior.loc[times[19]])
+
+
+def test_prior_volatility_looks_back_past_the_start_of_the_sample():
+    bars = simulate_bars(np.sqrt, weeks=8)
+    late = bars[bars.index >= bars.index[0] + pd.Timedelta(days=28)]
+    days = local_days(late.index, "UTC")
+    with_history = exploratory_checks(late, bars, "primary", days, is_weekend(days), MODEL)
+    without = exploratory_checks(late, late, "primary", days, is_weekend(days), MODEL)
+    # The sample starts on a Monday, so 24 hours of weekday bars are lost without the history.
+    assert with_history[2]["n_weekday"] > without[2]["n_weekday"]
+
+
+def test_weekend_mix_by_hand():
+    # Cell 3 has no weekday bars and cell 4 no weekend bars, so only cells 1 and 2 count,
+    # with weights 1 and 3. Weekday means are 2 and 4, weekend means are 1 and 5.
+    weekday, weekend = weekend_mix(np.array([20.0, 4, 0, 9]), np.array([10.0, 1, 0, 9]),
+                                   np.array([1.0, 15, 8, 0]), np.array([1.0, 3, 2, 0]))
+    assert weekday == pytest.approx((2 * 1 + 4 * 3) / 4)
+    assert weekend == pytest.approx((1 * 1 + 5 * 3) / 4)
+
+
+def test_prior_volatility_matching_removes_most_of_a_gap_that_is_only_calm():
+    bars = simulate_calm_weekends()
+    gap = 1 - run_size_matched(bars)["ratio"]["estimate"]
+    matched = run_volatility_matched(bars)
+    left = 1 - matched["ratio"]["estimate"]
+    assert gap > 0.3
+    # Not zero: one hour measures the market state with error, and the bins are coarse.
+    # spec/METHODS.md states this limit.
+    assert abs(left) < 0.25 * gap
+    assert matched["weekend_share_matched"] == 1.0
+
+
+def test_prior_volatility_matching_keeps_a_true_weekend_effect():
+    # The same days with 20% more weekend impact give a ratio 20% higher.
+    without = run_volatility_matched(simulate_calm_weekends())["ratio"]["estimate"]
+    with_effect = run_volatility_matched(simulate_calm_weekends(1.2))["ratio"]["estimate"]
+    assert with_effect / without == pytest.approx(1.2, abs=0.04)
+
+
+def test_exploratory_section_is_separate_and_only_one_version_is_planned():
+    bars = simulate_calm_weekends()
+    dates = {"start": "2025-12", "end": "2026-11"}
+    primary = estimate_sample(bars, {"id": "primary", **dates}, "TEST", MODEL)
+    ongoing = estimate_sample(bars, {"id": "ongoing", **dates}, "TEST", MODEL)
+    assert [c["status"] for c in primary["exploratory"]] == ["exploratory"] * 3
+    assert [c["status"] for c in ongoing["exploratory"]] == ["planned_test", "exploratory", "exploratory"]
+    assert [c["lookback_hours"] for c in ongoing["exploratory"]] == [1, 4, 24]
+    assert primary["conclusion"] == conclusion(primary["main"], MODEL["meaningful_ratio"]) == "lower"
+    assert not any("prior" in c["id"] for c in primary["robustness"])
 
 
 # ---------- Extra ----------

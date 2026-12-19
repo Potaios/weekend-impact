@@ -1,6 +1,6 @@
 # Methods
 
-Fixed on 2026-12-19, before any data was analyzed. Changes go in the change log at the end.
+Fixed on 2026-12-19, before any data was analyzed, except for one section: "Exploratory: matching on prior volatility" was added later the same day, **after seeing the results**. Changes go in the change log at the end.
 
 ## Question and hypothesis
 
@@ -93,6 +93,45 @@ Report all of these, including any that disagree with the headline.
 - Average `y` by flow bin, for weekdays and weekends.
 - Median daily volume and volatility, weekdays against weekends.
 
+## Exploratory: matching on prior volatility
+
+**Added after seeing the results.** This is not a robustness check and does not affect the conclusion. The headline had already shown lower weekend impact in both samples when this comparison was chosen, so on those samples it can suggest an explanation but cannot test one.
+
+**Question:** Is the weekend gap still there when weekend bars are compared with weekday bars that came after a similarly calm or volatile period?
+
+**Calculation**, separately for each coin and sample:
+
+1. For each bar, take the **prior volatility**: the square root of the average squared 5-minute return over the look-back just before the bar. The bar itself is not included. Drop the bar from this comparison if any 5-minute return in the look-back is missing. The look-back may reach into the months before the sample starts.
+2. Make 10 bins of `|F|`, with edges at evenly spaced quantiles, from 0 to 95%, of weekend `|F|`. Drop bars outside the edges.
+3. Make 10 bins of prior volatility, with edges at the weekend deciles. The lowest and highest bins are open-ended, so no bar is dropped here.
+4. Average `y` in each of the 100 cells, for weekdays and weekends separately. Leave out cells that lack either group, and report the share of weekend bars that could be matched.
+5. Average the cells for both groups using the same weights: the number of weekend bars in each cell. Weekdays are therefore given the weekend's mix of flow sizes and prior volatility.
+
+Difference, ratio and intervals are defined as in the headline: 2,000 draws of whole UTC days, percentile method, same seed, edges fixed. The weights are recounted in each draw.
+
+**Look-backs:** 1 hour, 4 hours and 24 hours. Report all three, including any that disagree. The 1-hour result was seen before this section was written. The 4-hour and 24-hour results had also been calculated on the real data, in a separate chat, before they were added here.
+
+**What else was tried.** The same review also looked at matching on same-day volatility, 12:00 to 20:59 UTC against other hours, Saturday against Sunday, each month alone, and leaving out one month at a time. A separate chat calculated the 1-hour, 4-hour and 24-hour versions on the real data, and for 1 hour also tried 5 volatility bins, and 10 flow bins by 20 volatility bins. They are listed here because choosing one comparison out of several makes it look stronger than it is.
+
+**How to read it.** A ratio near 1 fits the idea that the headline gap reflects calmer markets on weekends. It does not prove it, and it does not make the headline wrong: the headline describes what happened at the same flow size, and this asks what might account for it. Being calm is also part of what a weekend is, so matching on volatility may remove some of a real weekend effect.
+
+**Known limit: the matching is incomplete.** Past volatility measures the current state of the market with error, and 10 bins are coarse. In simulations run on 2026-12-19, weekends that differed only in being calmer, with a headline ratio of about 0.86, gave matched ratios of about 0.94 to 0.97 for 1 hour, 0.96 for 4 hours and 0.91 for 24 hours, not 1. The 24-hour version does worst because Saturday looks back at Friday. So a matched ratio slightly below 1 can still be only calm. In other simulations, where flows themselves caused most of the volatility, the ratio came out slightly above 1 (about 1.07) with no weekend effect. These simulations were run after all three versions had been calculated on the real data in a separate chat.
+
+### Planned test on new data
+
+Fixed on 2026-12-19, before any data from December 2026 or later was downloaded.
+
+- **Question:** In new data, is there still a weekend difference after matching on flow size and prior-hour volatility?
+- **Calculation:** the 1-hour version above, with no changes to bins, look-back, draws or seed. The 4-hour and 24-hour versions stay exploratory.
+- **Data:** all new months from 2026-12 combined (the ongoing sample). BTC is the main result, and ETH is reported next to it.
+- **When to read it:** once, when 12 new months are in (2026-12 to 2027-11), the same length as the other samples. Publish it every month until then, labeled "interim", and draw no conclusion from it. Looking every month and stopping at a convenient result would make a false finding more likely. Months after 2027-11 are reported as updates and do not replace that reading.
+- **Wording**, from the 95% interval for the difference:
+  - entirely below 0: **"Lower weekend impact remains after matching on prior-hour volatility."**
+  - entirely above 0: **"Weekend impact is higher after matching on prior-hour volatility."**
+  - includes 0: **"No clear difference after matching on prior-hour volatility."** This does not show that the two are equal. Always give the ratio and its interval with it.
+- **Because the matching is incomplete,** "lower weekend impact remains" with a ratio of about 0.94 or higher must be reported together with the known limit above: calmer weekends alone could produce it.
+- **Read it next to the headline for the same 12 months.** The calm-market explanation is supported only if the headline again shows lower weekend impact and the matched comparison shows no clear difference. If the headline itself shows no clear difference, there is no gap to explain, and the test says nothing about the explanation.
+
 ## Monthly updates
 
 - Run the same code and settings. Do not re-choose anything.
@@ -114,3 +153,5 @@ Report all of these, including any that disagree with the headline.
 | 2026-12-19 | First version | |
 | 2026-12-19 | Added a note to robustness check 1: a ratio of 1 does not mean equal impact per dollar. No calculation changed. Decided before seeing any real results. | In synthetic data with no weekend effect, this check gave ratios of about 0.8 while the headline was close to 1. Readers could mistake that for evidence against the headline. |
 | 2026-12-19 | Added robustness check 4: whole-week resampling (Monday to Sunday, UTC). The headline is unchanged. Decided before seeing any real results. | The headline bootstrap treats days as independent. This shows whether the intervals depend on that. |
+| 2026-12-19 | **Added after seeing the results:** an exploratory comparison that also matches on prior volatility, over 1, 4 and 24 hours. It is reported in its own section and does not affect the conclusion. The headline, the straight-line model, all robustness checks and the secondary results are unchanged. | Weekend impact came out lower, not higher as expected. The strongest argument against a weekend effect is that weekends are calmer, and this looks at that directly. |
+| 2026-12-19 | **Added after seeing the results, before downloading any data from December 2026 or later:** fixed the 1-hour version as a planned test on new data, read once at 12 months. | An explanation found in the existing samples has to be tested on data that did not suggest it. |

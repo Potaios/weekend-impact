@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from weekend_impact.build import expected_bars, load_bars
+from weekend_impact.build import expected_bars, load_all_bars, load_bars
 from weekend_impact.config import list_samples
 
 
@@ -128,6 +128,99 @@ def size_matched(returns, flow, days, weekend, n_bins, model, weeks=None):
     return results, bins
 
 
+# ---------- Exploratory: also matched on prior volatility ----------
+
+def prior_volatility(bars, lookback_hours, bar_minutes):
+    """Root mean square 5-minute return over the hours just before each bar.
+
+    The bar itself is not included. The value is missing unless every earlier
+    bar in the look-back is present and has a return.
+    """
+    n_back = lookback_hours * 60 // bar_minutes
+    every_bar = pd.date_range(bars.index[0], bars.index[-1], freq=pd.Timedelta(minutes=bar_minutes))
+    squared = (bars["return_bps"] ** 2).reindex(every_bar)   # gaps become missing values
+    return np.sqrt(squared.shift(1).rolling(n_back).mean()).reindex(bars.index)
+
+
+def weekend_mix(weekday_sums, weekday_counts, weekend_sums, weekend_counts):
+    """Weekday and weekend averages over cells, both weighted by the weekend bars in each cell.
+
+    Cells without bars from both groups are left out. Works on one row of
+    cells, or on one row per bootstrap draw.
+    """
+    weight = np.where((weekday_counts > 0) & (weekend_counts > 0), weekend_counts, 0.0)
+    total = weight.sum(axis=-1)
+    averages = []
+    for sums, counts in ((weekday_sums, weekday_counts), (weekend_sums, weekend_counts)):
+        means = np.divide(sums, counts, out=np.zeros(np.shape(sums)), where=counts > 0)
+        averages.append(np.divide((means * weight).sum(axis=-1), total,
+                                  out=np.full(np.shape(total), np.nan), where=total > 0))
+    return averages
+
+
+def volatility_matched(returns, flow, prior, days, weekend, model):
+    """Compare directional returns at matching flow size and matching prior volatility.
+
+    Each bar goes into a cell: its flow-size bin by its prior-volatility bin.
+    Both sets of edges come from weekend bars and stay fixed in the bootstrap,
+    which draws whole days, weekdays and weekend days separately.
+    """
+    returns, flow, prior = (np.asarray(v, float) for v in (returns, flow, prior))
+    usable = np.isfinite(returns) & np.isfinite(flow) & np.isfinite(prior) & (flow != 0)
+    y = (np.sign(flow) * returns)[usable]
+    size, prior = np.abs(flow)[usable], prior[usable]
+    days, weekend = np.asarray(days)[usable], np.asarray(weekend)[usable]
+
+    n_flow, n_vol = model["exploratory_flow_bins"], model["exploratory_volatility_bins"]
+    flow_edges = np.quantile(size[weekend], np.linspace(0, model["flow_max_percentile"] / 100, n_flow + 1))
+    vol_edges = np.quantile(prior[weekend], np.linspace(0, 1, n_vol + 1))
+    inside = (size >= flow_edges[0]) & (size <= flow_edges[-1])
+    flow_bin = np.clip(np.searchsorted(flow_edges, size, side="right") - 1, 0, n_flow - 1)
+    # Only the inner edges are used, so the calmest and wildest bins are open-ended.
+    cell = flow_bin * n_vol + np.searchsorted(vol_edges[1:-1], prior, side="left")
+
+    rng = np.random.default_rng(model["random_seed"])
+    totals, draws = [], []
+    for group in (~weekend, weekend):
+        unique_days, day_number = np.unique(days[group], return_inverse=True)
+        times_drawn = draw_with_replacement(rng, len(unique_days), model["bootstrap_draws"])
+        keep = inside[group]
+        sums, counts = bin_totals(y[group][keep], cell[group][keep], day_number[keep],
+                                  len(unique_days), n_flow * n_vol)
+        totals += [sums.sum(axis=0), counts.sum(axis=0)]
+        draws += [times_drawn @ sums, times_drawn @ counts]
+
+    weekday, weekend_average = weekend_mix(*totals)
+    weekday_draws, weekend_draws = weekend_mix(*draws)
+    level = model["confidence_level"]
+    weekday_counts, weekend_counts = totals[1], totals[3]
+    return {
+        "n_weekday": int(weekday_counts.sum()), "n_weekend": int(weekend_counts.sum()),
+        "weekend_share_matched": value(weekend_counts[weekday_counts > 0].sum() / weekend_counts.sum()),
+        "weekday": bootstrap_result(weekday, weekday_draws, level),
+        "weekend": bootstrap_result(weekend_average, weekend_draws, level),
+        "difference": bootstrap_result(weekend_average - weekday, weekend_draws - weekday_draws, level),
+        "ratio": bootstrap_result(safe_ratio(weekend_average, weekday),
+                                  safe_ratio(weekend_draws, weekday_draws), level),
+    }
+
+
+def exploratory_checks(bars, history, sample_id, days, weekend, model):
+    """Added after seeing the first results. Kept apart from the robustness checks."""
+    checks = []
+    for hours in model["exploratory_lookback_hours"]:
+        prior = prior_volatility(history, hours, model["bar_minutes"]).reindex(bars.index)
+        planned = sample_id == "ongoing" and hours == model["planned_lookback_hours"]
+        checks.append({
+            "id": f"prior_volatility_{hours}h",
+            "label": f"Also matched on volatility over the prior {hours} hour{'s' if hours > 1 else ''}",
+            "unit": "bps at matched flow size and prior volatility",
+            "status": "planned_test" if planned else "exploratory",
+            "lookback_hours": hours,
+            **volatility_matched(bars["return_bps"], bars["flow_musd"], prior, days, weekend, model)})
+    return checks
+
+
 # ---------- Secondary: straight line ----------
 
 def straight_line(bars, days, weekend, model):
@@ -222,8 +315,12 @@ def daily_context(bars, days, weekend):
             for name, unit in (("volume", "musd"), ("volatility", "bps"))}
 
 
-def estimate_sample(bars, sample, symbol, model):
-    """Every result for one coin and one sample, in the results.json layout."""
+def estimate_sample(bars, sample, symbol, model, history=None):
+    """Every result for one coin and one sample, in the results.json layout.
+
+    `history` is every bar held for the coin. Only the exploratory section uses
+    it, to look back past the first bar of the sample.
+    """
     days = local_days(bars.index, model["weekend_timezone"])
     weekend = is_weekend(days)
     main, bins = size_matched(bars["return_bps"], bars["flow_musd"], days, weekend,
@@ -241,6 +338,8 @@ def estimate_sample(bars, sample, symbol, model):
         "by_hour": impact_by_hour(bars, days, weekend, model),
         "flow_bins": bins,
         "context": daily_context(bars, days, weekend),
+        "exploratory": exploratory_checks(bars, bars if history is None else history,
+                                          sample["id"], days, weekend, model),
     }
 
 
@@ -261,6 +360,10 @@ def print_result(result):
     for check in result["robustness"]:
         line(check["label"], check)
     print(f"  Conclusion: {result['conclusion']}")
+    print("  Exploratory, added after seeing the first results. Not part of the conclusion:")
+    for check in result["exploratory"]:
+        planned = " (planned test)" if check["status"] == "planned_test" else ""
+        line(f"Matched on prior {check['lookback_hours']}h volatility{planned}", check)
 
 
 def estimate(config, root, through=None):
@@ -269,6 +372,7 @@ def estimate(config, root, through=None):
     for sample in list_samples(config, through):
         for symbol in config["data"]["symbols"]:
             bars = load_bars(config, root, symbol, sample["start"], sample["end"])
-            results.append(estimate_sample(bars, sample, symbol, config["model"]))
+            results.append(estimate_sample(bars, sample, symbol, config["model"],
+                                           history=load_all_bars(root, symbol)))
             print_result(results[-1])
     return results
