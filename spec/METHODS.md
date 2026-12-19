@@ -81,8 +81,11 @@ Call the result "confirmed" only if the confirmation sample also has an interval
 Report all of these, including any that disagree with the headline.
 
 1. **Volatility and volume.** Repeat the size-matched comparison with `r / s` in place of `r` and `F / V` in place of `F`. Here `s` is the standard deviation of 5-minute returns on that UTC day, and `V` is that day's quote volume in millions. This asks whether weekends differ after accounting for how active the day was. `s` and `V` use the full day, so this is descriptive and cannot be used as a forecast.
+
+   **A ratio of 1 here does not mean equal impact per dollar.** This check asks a different question from the headline. Dividing by volatility and volume gives a ratio of 1 only if the two fall together in a particular way on weekends, so it can differ from 1 in either direction even when impact per dollar is identical on all days. A result that differs from the headline does not by itself contradict it. Report it either way, with this note beside it.
 2. **Weekend definition.** Use Saturday and Sunday in New York time. Keep bootstrapping by whole days, using New York dates.
 3. **Number of bins.** Use 10 and 40 bins instead of 20.
+4. **Whole-week resampling.** Repeat the headline comparison, but bootstrap whole weeks (Monday to Sunday, UTC) instead of days: 2,000 draws, percentile method, same seed, bin edges fixed. Each week drawn brings its weekdays and its weekend along together. A week cut off by the start or end of the sample counts as one week. The estimates are the same as the headline by design, and only the intervals can change. The headline treats days as independent, but neighboring days can resemble each other. These intervals can be wider or narrower than the headline's: a Saturday and Sunday that move together widen them, while a shock shared by a whole week partly cancels out of the difference. A single month has only about 5 weeks, too few for this interval to be reliable.
 
 ## Secondary results
 
@@ -109,3 +112,5 @@ Report all of these, including any that disagree with the headline.
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-19 | First version | |
+| 2026-12-19 | Added a note to robustness check 1: a ratio of 1 does not mean equal impact per dollar. No calculation changed. Decided before seeing any real results. | In synthetic data with no weekend effect, this check gave ratios of about 0.8 while the headline was close to 1. Readers could mistake that for evidence against the headline. |
+| 2026-12-19 | Added robustness check 4: whole-week resampling (Monday to Sunday, UTC). The headline is unchanged. Decided before seeing any real results. | The headline bootstrap treats days as independent. This shows whether the intervals depend on that. |

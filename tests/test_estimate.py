@@ -6,17 +6,21 @@ import pytest
 
 from weekend_impact.config import REPOSITORY, load_config
 from weekend_impact.estimate import (conclusion, estimate_sample, is_weekend, local_days,
-                                     size_matched, straight_line)
+                                     size_matched, straight_line, week_starts)
 
 from synthetic import simulate_bars
 
 MODEL = load_config(REPOSITORY)["model"]
 
 
-def run_size_matched(bars, model=MODEL):
+def run_size_matched(bars, model=MODEL, by_week=False):
     days = local_days(bars.index, "UTC")
     return size_matched(bars["return_bps"], bars["flow_musd"], days, is_weekend(days),
-                        model["flow_bins"], model)[0]
+                        model["flow_bins"], model, weeks=week_starts(days) if by_week else None)[0]
+
+
+def width(result):
+    return result["ci_high"] - result["ci_low"]
 
 
 def run_straight_line(bars):
@@ -60,7 +64,36 @@ def test_same_seed_gives_the_same_intervals():
     assert other["ratio"]["ci_low"] != run_size_matched(bars)["ratio"]["ci_low"]
 
 
+def test_weeks_run_from_monday_to_sunday_utc():
+    times = pd.DatetimeIndex(["2026-01-04 23:55", "2026-01-05 00:00", "2026-01-11 23:55"], tz="UTC")
+    weeks = week_starts(local_days(times, "UTC"))   # Sunday, Monday, the next Sunday
+    assert list(weeks.strftime("%Y-%m-%d")) == ["2025-12-29", "2026-01-05", "2026-01-05"]
+
+
+def test_whole_weeks_widen_the_weekend_interval_when_saturday_and_sunday_share_a_shock():
+    bars = simulate_bars(lambda size: 4 * np.sqrt(size), noise=2.0)
+    days = local_days(bars.index, "UTC")
+    shock = np.random.default_rng(3).uniform(0.5, 1.5, 52)[pd.factorize(week_starts(days))[0]]
+    bars["return_bps"] *= np.where(is_weekend(days), shock, 1.0)
+    by_day, by_week = run_size_matched(bars), run_size_matched(bars, by_week=True)
+    for name in by_day:
+        # Equal except for rounding in the last digit, because the sums run in another order.
+        assert by_week[name]["estimate"] == pytest.approx(by_day[name]["estimate"], rel=1e-12)
+    # Two fully dependent days hold half the information, so theory says sqrt(2) = 1.41 times wider.
+    assert width(by_week["weekend"]) / width(by_day["weekend"]) == pytest.approx(1.41, abs=0.2)
+
+
 # ---------- Extra ----------
+
+def test_whole_weeks_cancel_a_shock_that_hits_the_whole_week():
+    # The reason each week must bring its weekdays and weekend along together.
+    bars = simulate_bars(lambda size: 4 * np.sqrt(size), noise=2.0)
+    week = pd.factorize(week_starts(local_days(bars.index, "UTC")))[0]
+    bars["return_bps"] *= np.random.default_rng(3).uniform(0.5, 1.5, 52)[week]
+    by_day, by_week = run_size_matched(bars), run_size_matched(bars, by_week=True)
+    assert width(by_week["weekday"]) > 1.5 * width(by_day["weekday"])
+    assert width(by_week["ratio"]) < 0.7 * width(by_day["ratio"])
+
 
 def test_bootstrap_interval_is_as_wide_as_theory_says():
     # With independent bars and one bin, the standard error is close to noise / sqrt(n).

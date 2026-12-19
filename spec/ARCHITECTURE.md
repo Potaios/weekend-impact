@@ -49,6 +49,8 @@ If a monthly file is missing (HTTP 404), stop with a message naming the file. Ne
 
 Full precision in the file; round only on the website. Use `null` for anything not estimated.
 
+The `robustness` ids are, in order: `volatility_volume`, `weekend_alternate`, `bins_10`, `bins_40`, `weekly_bootstrap`.
+
 ```
 {
   "schema_version": 1,
@@ -82,7 +84,9 @@ One page, for a reader who knows basic finance but not market microstructure. In
 
 1. **The answer.** One sentence built from `conclusion`, with the ratio and its interval. The sentence must read correctly for every possible conclusion.
 2. **Main comparison.** Weekday and weekend price moves at matched flow sizes, with 95% intervals. Toggle between BTC and ETH.
-3. **Does it hold up?** Primary, confirmation and every robustness check on one chart of ratios, with a line at 1.0.
+3. **Does it hold up?** Primary, confirmation and every robustness check on one chart of ratios, with a line at 1.0. Two checks need a note on the page itself, not only in a tooltip:
+   - Beside `volatility_volume`: "A ratio of 1 here does not mean equal impact per dollar. This check asks a different question from the headline." Set it apart from the other checks, because the line at 1.0 does not mean the same thing for it.
+   - Beside `weekly_bootstrap`: "Same estimate as the headline by design. Only the interval can change."
 4. **Same size, different day.** Average directional return by flow bin, weekday against weekend. Next to it, the straight-line result and one sentence on why it can mislead.
 5. **Impact by hour (UTC).** Labeled exploratory.
 6. **New months.** Hidden until the ongoing sample exists.
@@ -108,3 +112,4 @@ Preview with `python -m http.server --directory docs`, then open http://localhos
 - With simulated concave impact that is identical on all days, and smaller weekend flows, the straight-line model shows a false weekend effect and the size-matched ratio is close to 1.
 - With simulated weekend impact 20% higher at every size, the size-matched ratio is close to 1.2.
 - The same seed gives the same intervals.
+- Whole-week resampling leaves the estimates unchanged, uses Monday to Sunday UTC weeks, and gives a wider weekend interval when a Saturday and its Sunday share a shock.

@@ -21,6 +21,11 @@ def is_weekend(days):
     return np.asarray(days.day_of_week >= 5)   # Monday is 0, Saturday is 5
 
 
+def week_starts(days):
+    """The Monday that starts each day's week (Monday to Sunday)."""
+    return days - pd.to_timedelta(days.day_of_week, unit="D")
+
+
 # ---------- Intervals ----------
 
 def value(number):
@@ -48,23 +53,32 @@ def safe_ratio(weekend, weekday):
 
 # ---------- Headline: size-matched comparison ----------
 
-def bin_totals(y, bin_number, day_number, n_days, n_bins):
-    """Sum of y and number of bars, for every day (rows) and bin (columns)."""
-    cell = day_number * n_bins + bin_number
-    size, shape = n_days * n_bins, (n_days, n_bins)
+def bin_totals(y, bin_number, unit_number, n_units, n_bins):
+    """Sum of y and number of bars, for every day or week (rows) and bin (columns)."""
+    cell = unit_number * n_bins + bin_number
+    size, shape = n_units * n_bins, (n_units, n_bins)
     return (np.bincount(cell, weights=y, minlength=size).reshape(shape),
             np.bincount(cell, minlength=size).reshape(shape).astype(float))
+
+
+def draw_with_replacement(rng, n, draws):
+    """How often each of n days (or weeks) is picked, one row per bootstrap draw."""
+    return rng.multinomial(n, np.full(n, 1 / n), size=draws).astype(float)
 
 
 def mean_by_bin(sums, counts):
     return np.divide(sums, counts, out=np.full(np.shape(sums), np.nan), where=counts > 0)
 
 
-def size_matched(returns, flow, days, weekend, n_bins, model):
+def size_matched(returns, flow, days, weekend, n_bins, model, weeks=None):
     """Compare weekday and weekend directional returns at matching flow sizes.
 
     All inputs are arrays with one value per bar. Returns the four results
     (weekday, weekend, difference, ratio) and a table of the bins.
+
+    The bootstrap draws whole days, weekdays and weekend days separately. If
+    `weeks` is given, it draws whole weeks instead, and each week brings its
+    weekdays and its weekend along together. Only the intervals change.
     """
     returns, flow = np.asarray(returns, float), np.asarray(flow, float)
     usable = np.isfinite(returns) & np.isfinite(flow) & (flow != 0)
@@ -78,21 +92,26 @@ def size_matched(returns, flow, days, weekend, n_bins, model):
     bin_number = np.clip(np.searchsorted(edges, size, side="right") - 1, 0, n_bins - 1)
 
     rng = np.random.default_rng(model["random_seed"])
+    n_draws = model["bootstrap_draws"]
+    if weeks is not None:
+        unique_weeks, week_number = np.unique(np.asarray(weeks)[usable], return_inverse=True)
+        weeks_drawn = draw_with_replacement(rng, len(unique_weeks), n_draws)
+
     estimates, draws, bin_means, bin_counts = {}, {}, {}, {}
     for name, group in (("weekday", ~weekend), ("weekend", weekend)):
-        # Every day in the group can be drawn, even one with no bar inside the edges.
-        unique_days, day_number = np.unique(days[group], return_inverse=True)
-        n_days = len(unique_days)
+        # Every day or week can be drawn, even one with no bar inside the edges.
+        if weeks is None:
+            unique_days, unit_number = np.unique(days[group], return_inverse=True)
+            times_drawn = draw_with_replacement(rng, len(unique_days), n_draws)
+        else:
+            unit_number, times_drawn = week_number[group], weeks_drawn   # same weeks for both groups
         keep = inside[group]
-        sums, counts = bin_totals(y[group][keep], bin_number[group][keep], day_number[keep], n_days, n_bins)
+        sums, counts = bin_totals(y[group][keep], bin_number[group][keep], unit_number[keep],
+                                  times_drawn.shape[1], n_bins)
 
         bin_means[name] = mean_by_bin(sums.sum(axis=0), counts.sum(axis=0))
         bin_counts[name] = counts.sum(axis=0)
         estimates[name] = bin_means[name].mean()
-
-        # Draw n_days whole days with replacement. Each row says how often each day was drawn.
-        times_drawn = rng.multinomial(n_days, np.full(n_days, 1 / n_days),
-                                      size=model["bootstrap_draws"]).astype(float)
         draws[name] = mean_by_bin(times_drawn @ sums, times_drawn @ counts).mean(axis=1)
 
     level = model["confidence_level"]
@@ -160,8 +179,8 @@ def robustness_checks(bars, days, weekend, model):
     unit = "bps at matched flow size"
     checks = []
 
-    def add(id, label, unit, *arguments):
-        results, _ = size_matched(*arguments, model)
+    def add(id, label, unit, *arguments, weeks=None):
+        results, _ = size_matched(*arguments, model, weeks=weeks)
         checks.append({"id": id, "label": label, "unit": unit, **results})
 
     daily_volatility = returns.groupby(days).transform("std")
@@ -177,6 +196,9 @@ def robustness_checks(bars, days, weekend, model):
 
     for n_bins in model["robustness_flow_bins"]:
         add(f"bins_{n_bins}", f"{n_bins} flow bins", unit, returns, flow, days, weekend, n_bins)
+
+    add("weekly_bootstrap", "Resampling whole weeks", unit,
+        returns, flow, days, weekend, model["flow_bins"], weeks=week_starts(days))
     return checks
 
 
