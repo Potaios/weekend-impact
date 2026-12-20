@@ -1,0 +1,103 @@
+:root {
+  --ink: #17212b;
+  --muted: #55626f;
+  --rule: #d5dce2;
+  --page: #ffffff;
+  --wash: #f2f6f9;
+  --weekday: #1f5fa8;
+  --weekend: #c2570c;
+  --danger: #a31515;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem/1.55 "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+p, li { max-width: 42rem; }
+p { margin: 0 0 1rem; }
+ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+li { margin-bottom: .5rem; }
+a { color: var(--weekday); text-underline-offset: .15em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--weekday); outline-offset: 2px; }
+
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { max-width: 48rem; margin: 0 0 1.25rem; font-size: clamp(1.65rem, 1.1rem + 2.4vw, 2.6rem); font-weight: 700; letter-spacing: -.015em; }
+h2 { max-width: 42rem; margin: 0 0 .75rem; font-size: clamp(1.35rem, 1.15rem + .9vw, 1.75rem); letter-spacing: -.01em; }
+h3 { margin: 1.75rem 0 .5rem; font-size: 1.125rem; }
+h4 { margin: 0 0 .4rem; font-size: 1rem; }
+
+section { padding: 2.75rem 0 0; }
+.question { color: var(--muted); }
+.note { color: var(--muted); font-size: .9375rem; }
+
+/* Everything exploratory carries the same dashed frame, so it is never mistaken for the main result. */
+.exploratory { margin-top: 2.75rem; padding: 1.5rem 1.5rem 1rem; background: var(--wash); border: 2px dashed #8fa1b1; }
+.tag { margin-bottom: .6rem; font-size: .9375rem; font-weight: 600; }
+
+/* Coin buttons stay in view while the charts they control scroll past. */
+.coin-sections { margin-top: 2.75rem; }
+.coin-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; padding: .6rem 0; background: var(--page); border-bottom: 1px solid var(--rule); }
+.buttons { display: inline-flex; }
+.buttons button { min-width: 4.5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--ink); background: var(--page); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.buttons button + button { border-left: 0; }
+.buttons button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+#calm { scroll-margin-top: 4.5rem; }
+
+/* Charts */
+.chart { position: relative; width: 100%; margin-bottom: 1rem; }
+.chart.tall { height: 18rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.pair > * { min-width: 0; }
+figure { margin: 0; }
+figcaption { margin-bottom: .4rem; font-weight: 600; font-size: .9375rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-bottom: .5rem; font-size: .9375rem; }
+.legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.legend svg { flex: none; }
+.apart { margin: 1.5rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--rule); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+caption { padding-bottom: .4rem; text-align: left; font-weight: 600; }
+th, td { padding: .5rem .9rem .5rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+thead th { color: var(--muted); }
+tbody span { display: block; color: var(--muted); font-weight: 400; }
+tbody strong { display: block; font-weight: 600; }
+details { margin: 0 0 1.25rem; }
+summary { padding: .5rem 0; cursor: pointer; font-weight: 600; font-size: .9375rem; }
+
+/* Warnings */
+.synthetic { position: sticky; top: 0; z-index: 3; padding: 1rem 1.25rem; background: var(--danger); color: #fff; text-align: center; }
+.synthetic strong { display: block; font-size: clamp(1.75rem, 8vw, 3.5rem); line-height: 1.1; letter-spacing: .02em; }
+body.is-synthetic .coin-bar { position: static; }
+.error { max-width: 44rem; margin: 4rem auto; padding: 1.5rem; border: 2px solid var(--danger); }
+.error h1 { font-size: 1.5rem; color: var(--danger); }
+[hidden] { display: none !important; }
+
+@media (max-width: 40rem) {
+  main { padding-top: 1.5rem; }
+  .pair { grid-template-columns: 1fr; }
+  .exploratory { margin-left: -.5rem; margin-right: -.5rem; padding: 1.1rem .9rem .75rem; }
+  table { font-size: .875rem; }
+  th, td { padding-right: .5rem; }
+  .table-wrap th:first-child { max-width: 6.5rem; }
+}
+
+@media (max-width: 24rem) {
+  main { padding-left: 1rem; padding-right: 1rem; }
+  table { font-size: .8125rem; }
+}
+
+@media print {
+  .coin-bar, .synthetic { position: static; }
+  section { break-inside: avoid-page; }
+}

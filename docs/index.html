@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekend price impact in crypto</title>
+  <meta name="description" content="For the same amount of net taker buying or selling, how much more do BTC and ETH prices move on weekends than on weekdays?">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- No result is typed into this file. app.js fills every number from data/results.json. -->
+  <div id="synthetic-banner" class="synthetic" role="alert" hidden>
+    <strong>SYNTHETIC DATA</strong>
+    <span>These numbers are made up for testing. They are not results.</span>
+  </div>
+
+  <div id="error" class="error" role="alert" hidden>
+    <h1>The results could not be loaded</h1>
+    <p id="error-detail"></p>
+    <p>If you opened this file directly, start a local server instead: run
+      <code>python -m http.server --directory docs</code> in the project folder, then open
+      <code>http://localhost:8000</code>.</p>
+  </div>
+  <noscript><div class="error"><h1>This page needs JavaScript</h1><p>It builds every number and chart from a data file.</p></div></noscript>
+
+  <main id="content" hidden>
+
+    <!-- 1. The answer -->
+    <header class="answer">
+      <p class="question">For the same amount of net taker buying or selling, how much more do BTC and ETH prices move on weekends than on weekdays?</p>
+      <h1 id="answer"></h1>
+      <p id="answer-size"></p>
+      <p id="answer-hypothesis"></p>
+      <div id="answer-table"></div>
+      <p id="answer-confirmed"></p>
+    </header>
+
+    <section class="exploratory" aria-labelledby="matched-title">
+      <p class="tag">Added after seeing the results. Exploratory, and not part of the conclusion.</p>
+      <h2 id="matched-title"></h2>
+      <p>The result above matches weekday and weekend trading on flow size only. This comparison also matches on how much the price had been moving just before, over three look-backs. <strong id="matched-agree"></strong></p>
+      <div id="matched-table"></div>
+      <p id="matched-eth"></p>
+      <p id="matched-meaning"></p>
+      <p><a href="#calm">See both coins, the chart and the limits of this comparison</a></p>
+    </section>
+
+    <div class="coin-sections">
+      <div class="coin-bar" role="group" aria-label="Coin shown in the charts below">
+        <span>Charts below show</span>
+        <span id="coin-buttons" class="buttons"></span>
+      </div>
+
+      <!-- 2. Main comparison -->
+      <section aria-labelledby="main-title">
+        <h2 id="main-title">Main comparison</h2>
+        <p>Average price move in the direction of the net flow, over five-minute bars, at matched flow sizes. Lines are 95% intervals.</p>
+        <div class="legend" data-legend="days"></div>
+        <div class="chart"><canvas id="main-chart"></canvas></div>
+        <div id="main-table"></div>
+        <h3>How different the days were</h3>
+        <div id="context-table"></div>
+      </section>
+
+      <!-- 3. Does it hold up? -->
+      <section aria-labelledby="checks-title">
+        <h2 id="checks-title">Does it hold up?</h2>
+        <p>These checks were fixed before the data was analyzed. Each ratio is the weekend move divided by the weekday move, so 1.0 means no difference.</p>
+        <h3>Where the evidence is weaker</h3>
+        <ul id="weaker"></ul>
+        <h3 id="checks-chart-title">Every check</h3>
+        <div class="legend" data-legend="years"></div>
+        <div class="chart"><canvas id="checks-chart"></canvas></div>
+        <p class="note"><strong>Resampling whole weeks:</strong> Same estimate as the headline by design. Only the interval can change.</p>
+        <div class="apart">
+          <h4>A different question: adjusted for daily volatility and volume</h4>
+          <p class="note">A ratio of 1 here does not mean equal impact per dollar. This check asks a different question from the headline.</p>
+          <div class="chart"><canvas id="apart-chart"></canvas></div>
+        </div>
+        <div id="checks-table"></div>
+      </section>
+
+      <!-- 4. Is it the weekend, or the calm? -->
+      <section id="calm" class="exploratory" aria-labelledby="calm-title">
+        <p class="tag">Added after seeing the results. Exploratory, and not part of the conclusion.</p>
+        <h2 id="calm-title">Is it the weekend, or the calm?</h2>
+        <p>Weekend bars are compared with weekday bars that had a similar flow size and came after a similarly calm or volatile period. A ratio near 1.0 fits the idea that the gap reflects calmer weekend markets. It does not prove it.</p>
+        <div class="legend" data-legend="years-new"></div>
+        <div class="chart"><canvas id="calm-chart"></canvas></div>
+        <p id="calm-planned" class="note" hidden></p>
+        <div id="calm-table"></div>
+        <h3>How far to trust this</h3>
+        <ul>
+          <li><strong>It was chosen after the fact.</strong> The gap was already known, so these samples can suggest an explanation but cannot test one. The one-hour version is now fixed as a test on new data from December 2026 onward.</li>
+          <li id="calm-count"></li>
+          <li><strong>The matching is incomplete.</strong> Past volatility is a rough measure of how calm the market is now, so a ratio slightly below 1.0 can still be only calm. The 24-hour look-back is the roughest, because Saturday looks back at Friday.</li>
+          <li><strong>It may remove too much.</strong> Being calm is part of what a weekend is, so matching on volatility may take out some of a real weekend effect.</li>
+        </ul>
+      </section>
+
+      <!-- 5. Same size, different day -->
+      <section aria-labelledby="size-title">
+        <h2 id="size-title">Same size, different day</h2>
+        <p>Average price move in the direction of the flow, by size of the net flow. The headline averages these points with equal weight. "$" means USDT, treated as approximately one US dollar.</p>
+        <div class="legend" data-legend="lines"></div>
+        <div class="pair">
+          <figure><figcaption id="size-latest-title"></figcaption><div class="chart tall"><canvas id="size-latest"></canvas></div></figure>
+          <figure><figcaption id="size-earlier-title"></figcaption><div class="chart tall"><canvas id="size-earlier"></canvas></div></figure>
+        </div>
+        <div id="size-table"></div>
+        <h3>The straight-line result</h3>
+        <p id="line-text"></p>
+        <p>A straight line can mislead: each extra dollar usually moves the price less, and weekend flows are usually smaller, so the line can look steeper on weekends even when nothing else differs.</p>
+        <div id="line-table"></div>
+      </section>
+
+      <!-- 6. Impact by hour -->
+      <section class="exploratory" aria-labelledby="hour-title">
+        <p class="tag">Exploratory</p>
+        <h2 id="hour-title">Impact by hour (UTC)</h2>
+        <p id="hour-text"></p>
+        <div class="pair">
+          <figure><figcaption id="hour-latest-title"></figcaption><div class="chart tall"><canvas id="hour-latest"></canvas></div></figure>
+          <figure><figcaption id="hour-earlier-title"></figcaption><div class="chart tall"><canvas id="hour-earlier"></canvas></div></figure>
+        </div>
+        <div id="hour-table"></div>
+      </section>
+    </div>
+
+    <!-- 7. New months: hidden until the ongoing sample exists -->
+    <section id="new-months" aria-labelledby="new-title" hidden>
+      <h2 id="new-title">New months</h2>
+      <p>Same code and settings, on data that did not exist when the method was fixed. One month has few weekend days, so its estimate is noisy and does not change the finding on its own.</p>
+      <div id="new-table"></div>
+      <h3 id="planned-title"></h3>
+      <p id="planned-text"></p>
+      <div id="planned-table"></div>
+    </section>
+
+    <!-- 8. Method and limits -->
+    <section aria-labelledby="method-title">
+      <h2 id="method-title">Method and limits</h2>
+      <p>The data is Binance spot one-minute candles, combined into five-minute bars. Net taker flow is taker buying minus taker selling. Bars are sorted into groups of similar flow size, weekday and weekend averages are taken inside each group, and the groups are averaged with equal weight. <span id="left-out"></span> Intervals come from resampling whole days. Weekends are Saturday and Sunday in UTC.</p>
+      <p>The method was fixed before any data was analyzed, except for the volatility matching, which was added after seeing the results. <a href="https://github.com/Potaios/weekend-impact/blob/main/spec/METHODS.md">Read the full method and change log</a>.</p>
+      <div id="sample-table"></div>
+      <h3>What this cannot show</h3>
+      <ul>
+        <li><strong>Cause.</strong> Orders and prices respond to the same news within a five-minute bar. Nothing here shows that weekends cause the difference.</li>
+        <li><strong>Prediction.</strong> Flow and price move are measured over the same five minutes.</li>
+        <li><strong>Liquidity or total trading cost.</strong> The data has no spreads, fees or order-book depth.</li>
+        <li><strong>Other venues.</strong> This is one exchange and two coins. USDT is treated as approximately one US dollar wherever "$" is used.</li>
+      </ul>
+      <p>This is research, not investment advice.</p>
+      <p id="provenance" class="note"></p>
+    </section>
+  </main>
+
+  <script src="lib/chart-4.5.1.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
