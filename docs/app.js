@@ -585,7 +585,6 @@ function drawAll() {
 }
 
 function buildControls() {
-  byId("ticks").replaceChildren(...Array.from({ length: 100 }, () => element("i")));
   document.querySelectorAll("[data-coins]").forEach((box) => {
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", "Coin shown in the detailed charts");

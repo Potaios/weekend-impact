@@ -111,29 +111,9 @@ figcaption { margin-bottom: .75rem; color: var(--muted); font-size: 1rem; }
 section.exploratory { margin-top: 5rem; padding: 2rem clamp(1.1rem, 3vw, 2.5rem) 1.5rem; }
 section.exploratory > h2 { padding-top: 0; border-top: 0; }
 
-/* ---------- 3. Key ideas ---------- */
+.bars .track { height: 1.75rem; }
 
-.idea { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: 1rem 4rem; padding: 2rem 0 1.5rem; border-top: 1px solid var(--rule); }
-h2 + .idea { border-top: 0; padding-top: .5rem; }
-.idea h3 { font-size: 1.625rem; }
-.flow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem 1rem; align-items: center; }
-.flow .track, .bars .track { height: 1.75rem; }
-.flow i { display: block; height: 100%; background: #8c8c8c; }
-.flow i.net { background: var(--page); border: 2px solid var(--ink); }
-.flow b { white-space: nowrap; }
-.ticks { display: flex; justify-content: space-between; height: 3.5rem; }
-.ticks i { width: 2px; background: #a8a8a8; }
-.ticks i:first-child { width: 6px; background: var(--ink); }
-.ticks-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; margin: .5rem 0 0; max-width: none; font-size: 1rem; }
-
-/* ---------- Questions ---------- */
-
-.check { margin-top: 2.5rem; border: 1px solid var(--ink); max-width: 62rem; }
-.check summary { padding: 1rem 3.25rem 1rem 1.25rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
-.check summary span { display: block; color: var(--muted); font-size: 1rem; font-weight: 400; }
-.check p { margin: 0 1.25rem 1.1rem; }
-
-/* ---------- 4. Steps ---------- */
+/* ---------- 3. Steps ---------- */
 
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin: 2rem 0 1rem; padding: 0; list-style: none; counter-reset: step; }
 .steps li { margin: 0; counter-increment: step; }
@@ -202,7 +182,7 @@ summary:hover { color: var(--weekend); }
 .folds > details > summary { font-size: 1.25rem; font-weight: 700; }
 .folds > details[open] { padding-bottom: 1rem; }
 
-/* ---------- 8. Change log ---------- */
+/* ---------- 7. Change log ---------- */
 
 .log { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.2fr); gap: 2rem; margin: 2rem 0 0; padding: 0; list-style: none; }
 .log li { padding-top: 1rem; border-top: 6px solid var(--ink); }
@@ -233,7 +213,6 @@ body.is-synthetic .nav { position: static; }
   .byline { padding-left: 0; }
   .days span:nth-child(n + 6) { padding-left: .5rem; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; }
-  .idea { gap: 1rem 2.5rem; }
   .log { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -265,7 +244,6 @@ body.is-synthetic .nav { position: static; }
   .captions { gap: .6rem; }
   .versus { margin-top: 1rem; }
   .versus > div { padding-block: 1rem .25rem; }
-  .check { margin-top: 1.5rem; }
   .chart-head { margin-top: 1.5rem; }
   .log { gap: 1rem; margin-top: 1.25rem; }
   .log li { margin: 0; padding-top: .7rem; }
@@ -277,11 +255,8 @@ body.is-synthetic .nav { position: static; }
   .chart-head { align-items: center; flex-wrap: nowrap; gap: .75rem; }
   .chart-head h3 { font-size: 1.0625rem; }
   .coins button { min-width: 4.75rem; padding: 0 .7rem; }
-  .ticks { height: 2.5rem; }
-  .ticks-key { gap: 0 1rem; font-size: .9375rem; }
   footer { margin-top: 2.5rem; padding-bottom: 2rem; }
-  .split, .versus, .idea, .pair, .captions { grid-template-columns: minmax(0, 1fr); }
-  .idea { gap: .25rem; }
+  .split, .versus, .pair, .captions { grid-template-columns: minmax(0, 1fr); }
   .split { gap: .25rem; }
   .versus > div { padding-right: 0; }
   .versus > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--ink); }
@@ -293,9 +268,6 @@ body.is-synthetic .nav { position: static; }
   .steps h3 { margin-bottom: .25rem; font-size: 1.125rem; }
   .explore { grid-template-columns: minmax(0, 1fr); }
   .explore output { min-height: 3em; }
-  .check summary { padding-left: 1rem; font-size: 1.125rem; }
-  .check p { margin-inline: 1rem; }
-  .idea { padding: 1.5rem 0 1rem; }
   th, td { padding-right: .6rem; }
 }
 
@@ -304,12 +276,12 @@ body.is-synthetic .nav { position: static; }
 }
 
 @media (forced-colors: active) {
-  .flow i, .bars i, .ticks i, .s-fill, .s-fill-end { forced-color-adjust: none; }
+  .bars i, .s-fill, .s-fill-end { forced-color-adjust: none; }
   .coins button[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
 
 @media print {
   .nav, .synthetic { position: static; }
   .explore, .coins { display: none; }
-  .chart, .check, .margin { break-inside: avoid; }
+  .chart, .margin { break-inside: avoid; }
 }

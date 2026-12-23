@@ -92,26 +92,23 @@ The `exploratory` ids are, in order: `prior_volatility_1h`, `prior_volatility_4h
 
 ## Website
 
-One page, told as a case study, for a reader who knows basic finance but not market microstructure. They should get the finding in 30 seconds, the reasoning in 3 minutes, and the details if they want them. In this order:
+One page, told as a case study, for quantitative traders. They should get the finding in 30 seconds, the reasoning in 3 minutes, and the details if they want them. In this order:
 
-1. **Finding.** A headline in plain words, built from `conclusion`. It must read correctly for every possible conclusion. The ratio and its interval come directly below it, with how the result compares with the original hypothesis. Then two bars of the same width, starting at zero: the weekday and weekend moves, with intervals. The author's name sits beside the headline.
+1. **Finding.** A headline in plain words, built from `conclusion`. It must read correctly for every possible conclusion. The ratio and its interval come directly below it, with how the result compares with the original hypothesis. Then two bars of the same width, starting at zero: the weekday and weekend moves, with intervals. The caption under them defines basis points and the 95% interval. The author's name sits beside the headline.
 
-   **Beside the headline, in a dashed frame:** one sentence on section 6, whether the look-backs disagree, and a link to it. It carries the same on-page note as section 6. It never changes the headline. On a common desktop screen it is visible without scrolling.
+   **Beside the headline, in a dashed frame:** one sentence on section 5, whether the look-backs disagree, and a link to it. It carries the same on-page note as section 5. It never changes the headline. On a common desktop screen it is visible without scrolling.
 2. **Question.** Why it was asked, and what was expected before any data was analyzed.
-3. **Key ideas.** Net taker flow, price impact and basis points, each with a small example. Made-up numbers are labeled "Illustration".
-4. **Approach.** Size matching in four drawn steps, then why a straight line can mislead, shown with made-up data in which impact is identical on every day.
-5. **Results.** Average move by flow size, weekday against weekend, for the latest year, with a slider to read one size group. Then the headline ratio for both coins and both years, as intervals. Then the straight-line result with the warning about it. A note on the page says that the largest flows are left out.
-6. **Twist.** Every look-back in `exploratory`, as ratios with intervals, under the headline ratio for comparison. On the page itself, not only in a tooltip: "Added after seeing the results. Exploratory, and not part of the conclusion." Where `status` is `planned_test`, label it "Planned test, interim" until the ongoing sample's `end` is 2027-11.
-7. **How sure.** What supports the finding and what weakens it, side by side, for both coins. Then every robustness check as ratios, with a line at 1.0. Then what the project cannot show. Two checks need a note on the page itself, not only in a tooltip:
+3. **Approach.** One-sentence definitions of net taker flow and price impact. Then size matching in four drawn steps, then why a straight line can mislead, shown with made-up data in which impact is identical on every day. Made-up numbers are labeled "Illustration".
+4. **Results.** Average move by flow size, weekday against weekend, for the latest year, with a slider to read one size group. Then the headline ratio for both coins and both years, as intervals. Then the straight-line result with the warning about it. A note on the page says that the largest flows are left out.
+5. **Twist.** Every look-back in `exploratory`, as ratios with intervals, under the headline ratio for comparison. On the page itself, not only in a tooltip: "Added after seeing the results. Exploratory, and not part of the conclusion." Where `status` is `planned_test`, label it "Planned test, interim" until the ongoing sample's `end` is 2027-11.
+6. **How sure.** What supports the finding and what weakens it, side by side, for both coins. Then every robustness check as ratios, with a line at 1.0. Then what the project cannot show. Two checks need a note on the page itself, not only in a tooltip:
    - Beside `volatility_volume`: "A ratio of 1 here does not mean equal impact per dollar. This check asks a different question from the headline." Set it apart from the other checks, in its own panel below them on the same scale, because the line at 1.0 does not mean the same thing for it.
    - Beside `weekly_bootstrap`: "Same estimate as the headline by design. Only the interval can change."
-8. **Lessons.** What was added to the method and when, what was learned, and the planned test. The change log part is taken only from `spec/METHODS.md`. The part called "What I learned" is the author's own reflection.
-9. **New months.** Hidden, in the page and in the navigation, until the ongoing sample exists. All new months combined, each month alone, and the planned test.
-10. **Details.** Expandable: headline numbers, every size group for both years, impact by hour (labeled exploratory), median daily volume and volatility, data used, and the method in brief with a link to `spec/METHODS.md` on GitHub, because GitHub Pages serves only `docs/`.
+7. **Lessons.** What was added to the method and when, what was learned, and the planned test. The change log part is taken only from `spec/METHODS.md`. The part called "What I learned" is the author's own reflection.
+8. **New months.** Hidden, in the page and in the navigation, until the ongoing sample exists. All new months combined, each month alone, and the planned test.
+9. **Details.** Expandable: headline numbers, every size group for both years, impact by hour (labeled exploratory), median daily volume and volatility, data used, and the method in brief with a link to `spec/METHODS.md` on GitHub, because GitHub Pages serves only `docs/`.
 
-Sections 3, 4 and 6 each end with a "Check your understanding" question. The answer expands.
-
-A Bitcoin/Ether switch sits above each detailed chart in sections 5, 6, 7 and 10. All the switches move together. Headings, the opening and the four-interval chart in section 5 do not change with it, except the heading that describes the size chart.
+A Bitcoin/Ether switch sits above each detailed chart in sections 4, 5, 6 and 9. All the switches move together. Headings, the opening and the four-interval chart in section 4 do not change with it, except the heading that describes the size chart.
 
 Rules:
 

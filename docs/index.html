@@ -35,7 +35,6 @@
         <ul id="nav-list">
           <li><a href="#finding">Finding</a></li>
           <li><a href="#question">Question</a></li>
-          <li><a href="#ideas">Key ideas</a></li>
           <li><a href="#approach">Approach</a></li>
           <li><a href="#results">Results</a></li>
           <li><a href="#twist">Twist</a></li>
@@ -92,68 +91,12 @@
         </div>
       </section>
 
-      <!-- 3. Key ideas -->
-      <section id="ideas" aria-labelledby="ideas-title">
-        <h2 id="ideas-title">Three ideas are enough to read the result</h2>
-
-        <div class="idea">
-          <div>
-            <h3>Net taker flow</h3>
-            <p>A <dfn>taker</dfn> trades right away at the best price on offer. <dfn>Net taker flow</dfn> is taker buying minus taker selling: which side was pushing, and how hard.</p>
-          </div>
-          <figure>
-            <figcaption>Illustration: one made-up five-minute bar</figcaption>
-            <div class="flow" role="img" aria-label="Takers buy 3 million dollars and sell 2 million dollars, so net taker flow is plus 1 million dollars.">
-              <span>Takers buy</span><span class="track"><i style="width: 100%"></i></span><b>$3 million</b>
-              <span>Takers sell</span><span class="track"><i style="width: 66.667%"></i></span><b>$2 million</b>
-              <span>Net flow</span><span class="track"><i class="net" style="width: 33.333%; margin-left: 66.667%"></i></span><b>+$1 million</b>
-            </div>
-          </figure>
-        </div>
-
-        <div class="idea">
-          <div>
-            <h3>Price impact</h3>
-            <p><dfn>Price impact</dfn> is how far the price moves with the flow. A move counts as positive when the price goes the same way as the net flow.</p>
-          </div>
-          <figure>
-            <figcaption>Illustration: three made-up bars</figcaption>
-            <div class="table-wrap">
-              <table class="plain">
-                <thead><tr><th scope="col">Net flow</th><th scope="col">Price</th><th scope="col">Counts as</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Buying</th><td>↑ up 5</td><td><strong>+5</strong> same way</td></tr>
-                  <tr><th scope="row">Selling</th><td>↓ down 5</td><td><strong>+5</strong> same way</td></tr>
-                  <tr><th scope="row">Buying</th><td>↓ down 2</td><td><strong>−2</strong> other way</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </figure>
-        </div>
-
-        <div class="idea">
-          <div>
-            <h3>Basis points</h3>
-            <p>Five-minute moves are tiny, so they are measured in <dfn>basis points</dfn>. One hundred basis points make one percent.</p>
-          </div>
-          <figure>
-            <figcaption>Illustration: a made-up Bitcoin price of $100,000</figcaption>
-            <div id="ticks" class="ticks" role="img" aria-label="One percent of 100,000 dollars is 1,000 dollars. One basis point is one hundredth of that, 10 dollars."></div>
-            <p class="ticks-key"><span><b>One mark</b> is 1 basis point, or $10</span> <span><b>The full row</b> is 1%, or $1,000</span></p>
-          </figure>
-        </div>
-
-        <details class="check">
-          <summary><span>Check your understanding</span> Takers are net sellers, and the price falls by 4 basis points. Does this bar count as +4 or −4?</summary>
-          <p><strong>+4.</strong> The price went the same way as the flow. If falling prices counted as negative, buying and selling would cancel out, and the average would say little about impact.</p>
-        </details>
-      </section>
-
-      <!-- 4. Approach -->
+      <!-- 3. Approach -->
       <section id="approach" aria-labelledby="approach-title">
         <h2 id="approach-title">A fair comparison needs flows of the same size</h2>
         <div class="week">
           <div class="main">
+            <p><dfn>Net taker flow</dfn> is buying minus selling by takers, the traders who accept the best price on offer right away. <dfn>Price impact</dfn> is how far the price moves in the direction of that flow, so a move against the flow counts as negative.</p>
             <p class="lead">Larger flows move the price more, and weekend flows are usually smaller. A plain average would mix up the day with the size.</p>
           </div>
           <div class="side"><div class="margin"><p><strong>How much quieter?</strong> <span id="quiet"></span></p></div></div>
@@ -196,14 +139,9 @@
             
           </div>
         </div>
-
-        <details class="check">
-          <summary><span>Check your understanding</span> A straight line says weekends have 30% more impact. What would you want to know before believing it?</summary>
-          <p><strong>Whether the flows were the same size.</strong> If weekend flows are mostly small, the line may only be measuring the steep start of the curve. Compare bars with similar flows and see if the gap is still there. (The 30% is made up.)</p>
-        </details>
       </section>
 
-      <!-- 5. What I found -->
+      <!-- 4. What I found -->
       <section id="results" aria-labelledby="results-title">
         <h2 id="results-title"></h2>
         <div class="week">
@@ -245,7 +183,7 @@
         </div>
       </section>
 
-      <!-- 6. The twist -->
+      <!-- 5. The twist -->
       <section id="twist" class="exploratory" aria-labelledby="twist-title">
         <p class="tag">Added after seeing the results. Exploratory, and not part of the conclusion.</p>
         <h2 id="twist-title"></h2>
@@ -271,13 +209,9 @@
           <li><strong>The matching is incomplete.</strong> Past volatility only roughly measures how calm the market is now, so a ratio slightly below 1.0 can still be only calm. The 24-hour look-back is the roughest, because Saturday looks back at Friday.</li>
           <li><strong>It may remove too much.</strong> Being calm is part of what a weekend is, so matching on it may hide some of a real weekend effect.</li>
         </ul>
-        <details class="check">
-          <summary><span>Check your understanding</span> Suppose a gap shrinks once volatility is matched. Does that prove calm markets cause it?</summary>
-          <p><strong>No.</strong> It fits that idea, but other things also change on weekends, and calm may be standing in for one of them. The comparison was also chosen after the gap was known. A fair test needs new data and a rule fixed in advance.</p>
-        </details>
       </section>
 
-      <!-- 7. How sure am I? -->
+      <!-- 6. How sure am I? -->
       <section id="confidence" aria-labelledby="confidence-title">
         <h2 id="confidence-title"></h2>
         <p class="lead">Each check repeats the comparison with one choice changed. Each has four results: two coins, two years.</p>
@@ -310,7 +244,7 @@
         </div>
       </section>
 
-      <!-- 8. What I learned and what comes next -->
+      <!-- 7. What I learned and what comes next -->
       <section id="learned" aria-labelledby="learned-title">
         <h2 id="learned-title">An explanation found after the results needs its own test</h2>
         <p class="lead">I kept a <a href="https://github.com/Potaios/weekend-impact/blob/main/spec/METHODS.md#change-log">change log</a> of what I added to the method, and whether I had seen the results yet.</p>
@@ -331,13 +265,10 @@
 
         <div class="sub">
           <h3 class="big">What I learned</h3>
-          <p class="lead">A market story can sound convincing and still be wrong. The one I started with did, until I tested it.</p>
-          <ul class="columns">
-            <li><strong>A simple average can mislead.</strong> Weekdays have bigger net buying and selling, and more volatile markets. I had to separate those from the weekend itself before I could say anything about it.</li>
-            <li><strong>An explanation found after the results isn't a finding yet.</strong> Calmer weekends may explain the gap, but I only tested that idea on data I had already seen. It needs new data and a rule set in advance.</li>
-            <li><strong>Being specific about limits matters.</strong> My data has no spreads or fees, so it can't say whether weekends are cheaper to trade.</li>
-            <li><strong>What surprised me.</strong> I was surprised by how much market data is freely available. But having the data is the easy part. Seeing how much scrutiny one simple question needs gave me new respect for the firms that find an edge in it.</li>
-            <li><strong>What I'd do differently.</strong> I'd start earlier, with my own hypotheses, so I could test them on new data as it arrives instead of explaining the past.</li>
+          <ul>
+            <li><strong>A simple average can mislead.</strong> Weekdays have larger flows and more volatile markets, so I had to separate those from the weekend itself.</li>
+            <li><strong>An explanation found after the results isn't a finding yet.</strong> Calmer weekends may explain the gap, but that needs new data and a rule set in advance.</li>
+            <li><strong>Having the data is the easy part.</strong> Next time I'd write down my hypotheses earlier, so I can test them on new data instead of explaining the past.</li>
           </ul>
         </div>
 
@@ -360,7 +291,7 @@
         <div id="planned-table"></div>
       </section>
 
-      <!-- 9. Full results and method -->
+      <!-- 8. Full results and method -->
       <section id="details" aria-labelledby="details-title">
         <h2 id="details-title">Full results and method</h2>
         <div class="chart-head"><p class="lead">Open what you need.</p><div class="coins" data-coins></div></div>
